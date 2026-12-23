@@ -1,0 +1,26 @@
+{
+  "name": "link-privacy-guard",
+  "version": "0.2.0",
+  "description": "分享链接照妖镜 · 本机命令行版：看看你分享的链接会暴露谁的账号，再给你一条干净链接；B 站 vd_source 可在本机穷举出分享者主页",
+  "license": "MIT",
+  "bin": {
+    "link-guard": "cli.js"
+  },
+  "main": "core/engine.js",
+  "scripts": {
+    "start": "node cli.js",
+    "test": "node tests/engine.test.js && node tests/md5.test.js && node tests/crack.test.js && node tests/weibo.test.js && node tests/netease.test.js && node tests/douyin.test.js && node tests/xiaohongshu.test.js && node tests/bilibili.test.js && node tests/identity-extra.test.js && node tests/cli.test.js && node tests/real-links.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "cli.js",
+    "core",
+    "data",
+    "lib",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ]
+}

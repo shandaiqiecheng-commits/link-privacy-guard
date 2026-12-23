@@ -1,0 +1,38 @@
+name: 新增平台
+description: 告诉我一个还没收录进字典的平台，或者某个平台的规则不对了
+title: "新增平台："
+labels: ["new-platform"]
+body:
+  - type: input
+    id: app
+    attributes:
+      label: App 名称
+      placeholder: 例如：快手
+    validations:
+      required: true
+
+  - type: textarea
+    id: sample
+    attributes:
+      label: 分享链接样例
+      description: 请先把疑似属于你账号的那段值改掉，或者用小号生成的链接。只留参数结构也可以。
+      placeholder: https://...
+    validations:
+      required: true
+
+  - type: textarea
+    id: params
+    attributes:
+      label: 你观察到的异常参数
+      description: 换一个账号分享同一条内容，哪个参数变了？哪个参数删了链接就打不开？哪个参数删了没影响？
+      placeholder: 换账号后 xxx 变了；删掉 yyy 链接会 403
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 确认
+      options:
+        - label: 这条链接是我自己的，或我已经把账号信息替换掉了
+          required: true
