@@ -43,6 +43,7 @@ test('小红书链接：输出账号、主页、干净链接，保留 xsec_token
   assert.match(out.stdout, /这条链接会暴露分享者账号/);
   assert.match(out.stdout, /abcdef0123456789abcdef01/);
   assert.match(out.stdout, /https:\/\/www\.xiaohongshu\.com\/user\/profile\/abcdef0123456789abcdef01/);
+  assert.match(out.stdout, /user\/profile\/abcdef0123456789abcdef01（用户ID: abcdef0123456789abcdef01）/);
   assert.match(out.stdout, /xsec_token=EXAMPLE_TOKEN_VALUE/);
   assert.doesNotMatch(out.stdout, /shareRedId=Q0hFREhL/);
 });
@@ -53,6 +54,7 @@ test('B 站链接：自动穷举出 uid 并给出主页地址', () => {
   assert.match(out.stdout, /这条链接会暴露分享者账号/);
   assert.match(out.stdout, /12345678/);
   assert.match(out.stdout, /https:\/\/space\.bilibili\.com\/12345678/);
+  assert.match(out.stdout, /space\.bilibili\.com\/12345678（用户ID: 12345678）/);
   assert.match(out.stdout, /干净链接\s+https:\/\/www\.bilibili\.com\/video\/BV1vQ4y1Z7C2\/\?p=2/);
 });
 
@@ -63,6 +65,7 @@ test('网易云链接：解出 uct2 里的账号并给出主页（裸 + 也兼�
   assert.match(out.stdout, /这条链接会暴露分享者账号/);
   assert.match(out.stdout, /30000007/);
   assert.match(out.stdout, /https:\/\/y\.music\.163\.com\/m\/user\?id=30000007/);
+  assert.match(out.stdout, /user\?id=30000007（用户ID: 30000007）/);
   assert.doesNotMatch(out.stdout, /uct2=JAZydr/);
 });
 
@@ -73,6 +76,7 @@ test('微博链接：解出 s_trans 里的账号并给出主页', () => {
   assert.match(out.stdout, /这条链接会暴露分享者账号/);
   assert.match(out.stdout, /20000001/);
   assert.match(out.stdout, /https:\/\/weibo\.com\/u\/20000001/);
+  assert.match(out.stdout, /weibo\.com\/u\/20000001（用户ID: 20000001）/);
   assert.doesNotMatch(out.stdout, /s_trans=LujrGq/);
 });
 

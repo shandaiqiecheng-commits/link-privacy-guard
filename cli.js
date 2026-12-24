@@ -95,8 +95,11 @@ function formatReport(r, crackInfo) {
   if (r.identity) {
     row('结论', red('⚠ 这条链接会暴露分享者账号'));
     row('分享者账号', bold(r.identity.uid) + (r.identity.nickname ? dim('（' + r.identity.nickname + '）') : ''));
-    if (r.identity.profileUrl) row('主页', cyan(r.identity.profileUrl));
-    else if (r.identity.profileNote) row('主页', dim(r.identity.profileNote));
+    if (r.identity.profileUrl) {
+      row('主页', cyan(r.identity.profileUrl) + dim('（用户ID: ' + r.identity.uid + '）'));
+    } else if (r.identity.profileNote) {
+      row('主页', dim(r.identity.profileNote));
+    }
     row('来自参数', r.identity.param + (r.identity.note ? dim(' — ' + r.identity.note) : ''));
   } else if (r.suspects.length) {
     row('结论', yellow('疑似会暴露分享者账号'));
