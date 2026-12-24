@@ -85,7 +85,7 @@ node cli.js -t 8 "<链接>"            # 指定穷举线程数
 - **抖音 / 小红书 / B 站短链**：短链本身不含身份信息，藏在 302 跳转的 `Location` 里；程序只请求一次官方域名第一跳（不跟随重定向、不经过第三方），展开后交给核心引擎。抖音还会联网反查数字 UID 的昵称与主页。
 - **Telegram 旧版邀请链接 / SharePoint 个人分享**：按 [soxoj/ShareTrace](https://github.com/soxoj/sharetrace) 的算法离线解出创建者 ID / 所有者邮箱。
 
-算法细节、密钥、数据来源与致谢见 [`docs/data-sources.md`](docs/data-sources.md)；想看完整的开发故事和踩坑记录，可以读这篇技术博客：[`docs/blog-finding-the-sharer.md`](docs/blog-finding-the-sharer.md)。
+算法细节、密钥、数据来源与致谢见 [`docs/data-sources.md`](docs/data-sources.md)；想看完整的开发故事和踩坑记录，可以读这篇技术博客：[`docs/blog-finding-the-sharer.md`](docs/blog-finding-the-sharer.md)（[在线版](https://shandaiqiecheng-commits.github.io/link-privacy-guard/)，源码在 `docs/index.html`）。
 
 ## 已知限制
 
