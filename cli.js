@@ -96,7 +96,13 @@ function formatReport(r, crackInfo) {
     row('结论', red('⚠ 这条链接会暴露分享者账号'));
     row('分享者账号', bold(r.identity.uid) + (r.identity.nickname ? dim('（' + r.identity.nickname + '）') : ''));
     if (r.identity.profileUrl) {
-      row('主页', cyan(r.identity.profileUrl) + dim('（用户ID: ' + r.identity.uid + '）'));
+      let profileLabel = '';
+      if (r.identity.nickname) {
+        profileLabel = '（' + r.identity.nickname + '）';
+      } else if (!r.identity.profileUrl.includes(String(r.identity.uid))) {
+        profileLabel = '（用户ID: ' + r.identity.uid + '）';
+      }
+      row('主页', cyan(r.identity.profileUrl) + dim(profileLabel));
     } else if (r.identity.profileNote) {
       row('主页', dim(r.identity.profileNote));
     }

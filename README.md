@@ -32,7 +32,7 @@ node cli.js -t 8 "<链接>"            # 指定穷举线程数
   平台         哔哩哔哩
   结论         ⚠ 这条链接会暴露分享者账号
   分享者账号   10000001
-  主页         https://space.bilibili.com/10000001（用户ID: 10000001）
+  主页         https://space.bilibili.com/10000001
   来自参数     vd_source — vd_source 是 UID 的 MD5，本机穷举 10,000,001 个 UID 试出，用时不到 1 秒
 
   干净链接     https://www.bilibili.com/video/BV1a2b3c4d5e/
@@ -43,7 +43,7 @@ node cli.js -t 8 "<链接>"            # 指定穷举线程数
   平台         小红书
   结论         ⚠ 这条链接会暴露分享者账号
   分享者账号   abcdef0123456789abcdef01
-  主页         https://www.xiaohongshu.com/user/profile/abcdef0123456789abcdef01（用户ID: abcdef0123456789abcdef01）
+  主页         https://www.xiaohongshu.com/user/profile/abcdef0123456789abcdef01
   来自参数     shareRedId — Base64 + 字符位移编码的分享者 ID，解出来是 24 位用户 ID
 
   干净链接     https://www.xiaohongshu.com/discovery/item/abcdef0123456789abcdef02?type=normal&xsec_token=EXAMPLE_TOKEN_VALUE
