@@ -654,17 +654,9 @@ h1 .hl {
 }
 
 .footer-title {
-  margin: 0 0 8px;
+  margin: 0;
   color: var(--fg-bright);
   font-size: 13px;
-}
-
-.footer-note {
-  max-width: 36em;
-  margin: 0;
-  color: var(--fg-dim);
-  font-size: 12px;
-  line-height: 1.8;
 }
 
 .footer-links {
