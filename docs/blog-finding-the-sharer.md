@@ -134,26 +134,6 @@ https://www.bilibili.com/video/BV1a2b3c4d5e/?share_source=copy_web&vd_source=536
 3. 用 `ddc getmethod` 读方法体，顺藤摸瓜找到加密工具类；
 4. 把算法和密钥记下来，写成一个独立的小模块（比如 `lib/weibo-aes.js`），用 Node 内置 `crypto` 实现，零第三方依赖。
 
-这个过程听起来神秘，其实大部分时间花在「确认这个参数到底是不是客户端生成的」上。比如 QQ 音乐，我们追到最后发现客户端只是透传，就放弃了。
-
-## 第五步：踩过的坑
-
-规则写完不算完，还得拿**真实链接**验证。我们找了 12 条公开网页/论坛里真实出现过的分享链接做回归测试（`tests/real-links.test.js`），结果一下抓出四类错误：
-
-- **喜马拉雅 `jt`**：原以为值是 Base64 JSON，真实值是 URL 编码的跳转链接。为此给引擎加了个 `url-query` 解码器；
-- **百度 `ruk`**：原以为是明文 ID，实际是 22 位不透明串，只能降级为「疑似」；
-- **汽水音乐 / 全民 K 歌域名**：真实分享域名是 `music.douyin.com/qishui/...`、`kg3.qq.com`，原规则没覆盖到；汽水音乐规则还得排在抖音之前，否则会被抖音规则抢先命中；
-- **汽水音乐多个身份参数**：同时有 `sharer_id`（数字 UID）和 `sec_sharer_id`（sec_uid），只有后者能拼抖音主页。于是给引擎加了 `priority` 字段，优先展示能定位主页的那个。
-
-还有一些零碎但真实的坑：
-
-- 网易云 `uct2` 的裸 `+` 被 URL 解码成空格；
-- B 站 `live.bilibili.com/12345` 要映射成 `www.bilibili.com/live/12345`；
-- Telegram 旧版邀请链接 `t.me/joinchat/<hash>` 的 16 字节载荷里，前 4 字节小端整数就是创建者 user_id（新版 12 字节 opaque token 不含创建者，不硬解）；
-- SharePoint 个人分享路径 `personal/<user>_<domain>_<tld>` 可以离线还原所有者邮箱。
-
-现在项目里有 25 个平台、108 项测试（其中 12 项是真实链接回归），`npm test` 一条命令全跑。
-
 ## 几条做隐私工具的原则
 
 1. **能本机算的就本机算**：AES 解密、MD5 穷举、离线结构解码都不联网；只有短链必须问官方服务器，而且只取第一跳。

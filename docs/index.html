@@ -73,7 +73,6 @@
           <li><a href="#hiding">身份参数是怎么藏的</a></li>
           <li><a href="#shortlink">短链怎么办</a></li>
           <li><a href="#reverse">反编译 APK 找密钥</a></li>
-          <li><a href="#pitfalls">踩过的坑</a></li>
           <li><a href="#principles">做隐私工具的原则</a></li>
           <li><a href="#contribute">加一个新平台</a></li>
         </ol>
@@ -211,26 +210,6 @@
             <li>用 <code>ddc getmethod</code> 读方法体，顺藤摸瓜找到加密工具类；</li>
             <li>把算法和密钥记下来，写成一个独立的小模块（比如 <code>lib/weibo-aes.js</code>），用 Node 内置 <code>crypto</code> 实现，零第三方依赖。</li>
           </ol>
-          <p>这个过程听起来神秘，其实大部分时间花在「确认这个参数到底是不是客户端生成的」上。比如 QQ 音乐，我们追到最后发现客户端只是透传，就放弃了。</p>
-        </section>
-
-        <section id="pitfalls" aria-labelledby="pitfalls-title">
-          <h2 id="pitfalls-title">第五步：踩过的坑</h2>
-          <p>规则写完不算完，还得拿<strong>真实链接</strong>验证。我们找了 12 条公开网页/论坛里真实出现过的分享链接做回归测试（<code>tests/real-links.test.js</code>），结果一下抓出四类错误：</p>
-          <ul>
-            <li><strong>喜马拉雅 <code>jt</code></strong>：原以为值是 Base64 JSON，真实值是 URL 编码的跳转链接。为此给引擎加了个 <code>url-query</code> 解码器；</li>
-            <li><strong>百度 <code>ruk</code></strong>：原以为是明文 ID，实际是 22 位不透明串，只能降级为「疑似」；</li>
-            <li><strong>汽水音乐 / 全民 K 歌域名</strong>：真实分享域名是 <code>music.douyin.com/qishui/...</code>、<code>kg3.qq.com</code>，原规则没覆盖到；汽水音乐规则还得排在抖音之前，否则会被抖音规则抢先命中；</li>
-            <li><strong>汽水音乐多个身份参数</strong>：同时有 <code>sharer_id</code>（数字 UID）和 <code>sec_sharer_id</code>（sec_uid），只有后者能拼抖音主页。于是给引擎加了 <code>priority</code> 字段，优先展示能定位主页的那个。</li>
-          </ul>
-          <p>还有一些零碎但真实的坑：</p>
-          <ul>
-            <li>网易云 <code>uct2</code> 的裸 <code>+</code> 被 URL 解码成空格；</li>
-            <li>B 站 <code>live.bilibili.com/12345</code> 要映射成 <code>www.bilibili.com/live/12345</code>；</li>
-            <li>Telegram 旧版邀请链接 <code>t.me/joinchat/&lt;hash&gt;</code> 的 16 字节载荷里，前 4 字节小端整数就是创建者 user_id（新版 12 字节 opaque token 不含创建者，不硬解）；</li>
-            <li>SharePoint 个人分享路径 <code>personal/&lt;user&gt;_&lt;domain&gt;_&lt;tld&gt;</code> 可以离线还原所有者邮箱。</li>
-          </ul>
-          <p>现在项目里有 25 个平台、108 项测试（其中 12 项是真实链接回归），<code>npm test</code> 一条命令全跑。</p>
         </section>
 
         <section id="principles" aria-labelledby="principles-title">
