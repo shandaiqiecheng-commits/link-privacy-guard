@@ -266,5 +266,13 @@ test('重复参数名：同一个参数出现两次都会被处理', () => {
   assert.equal(r.cleanUrl, 'https://example.com/p?id=1');
 });
 
+test('X 链接：s 与加密分享码（如 SJ）都作为追踪参数删掉', () => {
+  const r = inspect('https://x.com/example/status/1234567890123456789?SJ=EXAMPLE_SHARE_CODE&s=20', RULES);
+  assert.equal(r.platform.id, 'x');
+  assert.equal(r.identity, null);
+  assert.equal(r.cleanUrl, 'https://x.com/example/status/1234567890123456789');
+  assert.equal(r.removed.length, 2);
+});
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed > 0) process.exit(1);

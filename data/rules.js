@@ -402,9 +402,30 @@
         params: {
           t: { role: 'tracking', note: '设备会话令牌' },
           a: { role: 'tracking', note: '新版设备会话令牌' },
-          s: { role: 'tracking', note: '设备与分享方式编码（如 s=46 表示 iPhone 复制链接）' },
+          s: { role: 'tracking', note: '设备与分享方式编码（如 s=20 网页复制、s=46 iPhone 复制链接）' },
           cn: { role: 'tracking' },
-          refsrc: { role: 'tracking' }
+          refsrc: { role: 'tracking' },
+          // X Link sharing 加密分享码：20 个双字符参数名
+          '2A': { role: 'tracking', note: '加密分享码' },
+          '2N': { role: 'tracking', note: '加密分享码' },
+          '5F': { role: 'tracking', note: '加密分享码' },
+          '9W': { role: 'tracking', note: '加密分享码' },
+          AN: { role: 'tracking', note: '加密分享码' },
+          Dk: { role: 'tracking', note: '加密分享码' },
+          EC: { role: 'tracking', note: '加密分享码' },
+          I9: { role: 'tracking', note: '加密分享码' },
+          Ki: { role: 'tracking', note: '加密分享码' },
+          LW: { role: 'tracking', note: '加密分享码' },
+          M5: { role: 'tracking', note: '加密分享码' },
+          Ob: { role: 'tracking', note: '加密分享码' },
+          Ow: { role: 'tracking', note: '加密分享码' },
+          P7: { role: 'tracking', note: '加密分享码' },
+          R5: { role: 'tracking', note: '加密分享码' },
+          RO: { role: 'tracking', note: '加密分享码' },
+          SJ: { role: 'tracking', note: '加密分享码' },
+          WB: { role: 'tracking', note: '加密分享码' },
+          wN: { role: 'tracking', note: '加密分享码' },
+          Yg: { role: 'tracking', note: '加密分享码' }
         }
       },
       {
