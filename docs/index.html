@@ -31,7 +31,6 @@
   <main id="top">
     <section class="hero wrap" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="kicker"><span class="chip chip-ok">开发手记</span><span class="kicker-text">// 一条链接的拆解过程</span></p>
         <h1 id="hero-title">一条分享链接，<br>是怎么<span class="hl">暴露分享者</span>的？</h1>
         <p class="lead">在 App 里点一下「分享」，链接里可能已经带上了你的账号。我们做了一个本机小工具：贴一条链接，告诉你泄露了谁，再给你一条干净链接。</p>
         <div class="hero-actions">
@@ -68,29 +67,21 @@
 
     <div class="wrap article-layout">
       <aside class="toc" aria-label="文章目录">
-        <p class="toc-title"># 目录</p>
         <ol>
-          <li><a href="#cause"><span class="toc-num">01</span>起因</a></li>
-          <li><a href="#classify"><span class="toc-num">02</span>先给参数分类</a></li>
-          <li><a href="#hiding"><span class="toc-num">03</span>身份参数是怎么藏的</a></li>
-          <li><a href="#shortlink"><span class="toc-num">04</span>短链怎么办</a></li>
-          <li><a href="#reverse"><span class="toc-num">05</span>反编译 APK 找密钥</a></li>
-          <li><a href="#pitfalls"><span class="toc-num">06</span>踩过的坑</a></li>
-          <li><a href="#principles"><span class="toc-num">07</span>做隐私工具的原则</a></li>
-          <li><a href="#contribute"><span class="toc-num">08</span>加一个新平台</a></li>
+          <li><a href="#cause">起因</a></li>
+          <li><a href="#classify">先给参数分类</a></li>
+          <li><a href="#hiding">身份参数是怎么藏的</a></li>
+          <li><a href="#shortlink">短链怎么办</a></li>
+          <li><a href="#reverse">反编译 APK 找密钥</a></li>
+          <li><a href="#pitfalls">踩过的坑</a></li>
+          <li><a href="#principles">做隐私工具的原则</a></li>
+          <li><a href="#contribute">加一个新平台</a></li>
         </ol>
-        <p class="toc-foot">只做两件事：<br>算出泄露了谁、给出干净链接。</p>
       </aside>
 
       <article class="prose" id="article">
-        <p class="article-meta"><span class="chip">开发手记</span><time datetime="2026-12-24">2026-12-24</time><span class="sep" aria-hidden="true">·</span>约 8 分钟</p>
-
-        <div class="callout">
-          <p>「分享链接照妖镜」开发手记。不讲高深密码学，只讲我们是怎么一步步搞明白：<strong>App 里点一下「分享」，链接里到底带走了什么</strong>。</p>
-        </div>
-
         <section id="cause" aria-labelledby="cause-title">
-          <h2 id="cause-title"><span class="sec-num" aria-hidden="true">01 //</span> 起因</h2>
+          <h2 id="cause-title">起因</h2>
           <p>在 App 里点「分享」时，生成的链接往往长得像这样（下面都是虚构数据）：</p>
           <div class="codeblock">
             <div class="code-head">
@@ -107,7 +98,7 @@
         </section>
 
         <section id="classify" aria-labelledby="classify-title">
-          <h2 id="classify-title"><span class="sec-num" aria-hidden="true">02 //</span> 第一步：先给参数分类</h2>
+          <h2 id="classify-title">第一步：先给参数分类</h2>
           <p>一条分享链接后面往往拖着七八个参数。上来就一个个试太慢，先分类：</p>
           <div class="table-wrap">
             <table>
@@ -134,21 +125,21 @@
         </section>
 
         <section id="hiding" aria-labelledby="hiding-title">
-          <h2 id="hiding-title"><span class="sec-num" aria-hidden="true">03 //</span> 第二步：看身份参数是怎么藏的</h2>
+          <h2 id="hiding-title">第二步：看身份参数是怎么藏的</h2>
           <p>确认了哪个参数会暴露账号，接下来就是解它。我们遇到过五六种藏法，难度从低到高。</p>
 
-          <h3><span class="h3-num" aria-hidden="true">1</span> 明文</h3>
+          <h3>明文</h3>
           <p>最省事的一种：<code>shareUid=10000001</code>、<code>appuid=...</code>、<code>inviter_id=...</code>、<code>_uid=...</code>。值本身就是账号，直接读出来，拼上平台主页模板（比如 <code>https://www.xiaohongshu.com/user/profile/{uid}</code>）就完事。</p>
 
-          <h3><span class="h3-num" aria-hidden="true">2</span> 简单编码（不是加密）</h3>
+          <h3>简单编码（不是加密）</h3>
           <ul>
             <li><strong>Base64 包 JSON</strong>：小宇宙、即刻的 <code>s</code> 参数，Base64 解码后是一段 JSON，里面 <code>u</code> 字段就是用户 ID。Base64 只是「换个写法」，不是加密，任何人都能解。</li>
             <li><strong>URL 编码的跳转链接</strong>：喜马拉雅的 <code>jt</code> 参数，解开 URL 编码后是一个跳转 URL，<code>uid</code> 藏在它的 query 里。</li>
             <li><strong>Base64 + 字符位移</strong>：小红书的 <code>shareRedId</code>。它不是标准 Base64，而是把 Base64 的字符表做了移位，再按一个固定的 24 位数字密钥还原。这个算法来自开源项目 <a href="https://github.com/tu95/FindYou" target="_blank" rel="noopener noreferrer">tu95/FindYou</a>，我们照着实现，并加了往返测试保证编解码一致。解出来必须匹配 <code>^[0-9a-f]{24}$</code>（24 位十六进制），对不上就降级成「疑似」，不硬猜。</li>
           </ul>
-          <p class="decode"><span class="decode-label">虚构示例</span><code>shareRedId=Q0hFREhLNDo4Ojk3Pz84P0dFTEtJSzY6</code><span class="arrow" aria-hidden="true">→</span><code class="decode-out">abcdef0123456789abcdef01</code></p>
+          <p class="decode"><code>shareRedId=Q0hFREhLNDo4Ojk3Pz84P0dFTEtJSzY6</code><span class="arrow" aria-hidden="true">→</span><code class="decode-out">abcdef0123456789abcdef01</code></p>
 
-          <h3><span class="h3-num" aria-hidden="true">3</span> 单向哈希：B 站的 <code>vd_source</code></h3>
+          <h3>单向哈希：B 站的 <code>vd_source</code></h3>
           <p>这是整个项目里最特别的一个，也是我们做本机版的理由。</p>
           <p><code>vd_source</code> 是 <code>MD5(分享者 UID)</code>。MD5 是单向的：给定 UID 能算出哈希，但拿着哈希<strong>反推不出</strong> UID。所以常规做法是调用第三方查表服务——但那些服务要么不稳定，要么得把链接发给别人的服务器。</p>
           <p>我们的做法是<strong>在本机穷举</strong>：从 UID = 1 开始，一个个算 MD5，和目标比对，试到就停。</p>
@@ -159,9 +150,9 @@
             <li>不需要显卡、不需要联网、不需要装任何东西。</li>
           </ul>
           <p>这里有个坑：B 站网页分享按钮生成的是<strong>标准 MD5</strong>，而从地址栏复制来的链接有时是<strong>非标准 MD5</strong>——它把 UID 的每一位数字当作一个字节来哈希（比如 UID <code>123</code> 变成字节 <code>0x01 0x02 0x03</code>）。所以从地址栏拿到的链接，两种都要试一遍，时间翻倍。</p>
-          <p class="decode"><span class="decode-label">虚构示例</span><code>vd_source=536e798a6b4ff16f87e8fbebde347f50</code><span class="arrow" aria-hidden="true">→</span><code class="decode-out">10000001</code><span class="decode-note">标准 MD5</span></p>
+          <p class="decode"><code>vd_source=536e798a6b4ff16f87e8fbebde347f50</code><span class="arrow" aria-hidden="true">→</span><code class="decode-out">10000001</code><span class="decode-note">标准 MD5</span></p>
 
-          <h3><span class="h3-num" aria-hidden="true">4</span> 对称加密：微博 <code>s_trans</code>、网易云 <code>uct2</code> / <code>uct</code></h3>
+          <h3>对称加密：微博 <code>s_trans</code>、网易云 <code>uct2</code> / <code>uct</code></h3>
           <p>对称加密就像一把带钥匙的锁：只要拿到密钥，本机就能直接解开，不用联网。</p>
           <p><strong>微博 <code>s_trans</code></strong> 的密钥是我们用 <a href="https://github.com/ejfkdev/ddc" target="_blank" rel="noopener noreferrer">ejfkdev/ddc</a> 反编译微博官方 APK（<code>com.sina.weibo 16.12.2</code>）拿到的：</p>
           <ul>
@@ -169,7 +160,7 @@
             <li>算法是 <code>AES-256-CBC / PKCS5Padding</code>，IV 为 16 个 0 字节；</li>
             <li><code>s_trans</code> 的格式是 <code>&lt;base64(AES密文)&gt;_&lt;mid&gt;[_s]</code>，第一段解密后就是分享者的数字 UID。</li>
           </ul>
-          <p class="decode"><span class="decode-label">虚构示例</span><code>s_trans=LujrGq90IN4dlGqwxb6JTw%3D%3D_9000000000000001_s</code><span class="arrow" aria-hidden="true">→</span><code class="decode-out">20000001</code></p>
+          <p class="decode"><code>s_trans=LujrGq90IN4dlGqwxb6JTw%3D%3D_9000000000000001_s</code><span class="arrow" aria-hidden="true">→</span><code class="decode-out">20000001</code></p>
           <p><strong>网易云 <code>uct2</code> / <code>uct</code></strong> 的算法与密钥来自 <a href="https://github.com/tu95/FindYou" target="_blank" rel="noopener noreferrer">tu95/FindYou</a>，都是 <code>AES-256-ECB / PKCS7</code>，明文就是分享者 UID：</p>
           <ul>
             <li>老版 <code>uct</code> 一把密钥；</li>
@@ -177,9 +168,9 @@
             <li>PC 端的 <code>uct2</code> 密文带 OpenSSL 的 <code>Salted__</code> 前缀，要用 <code>EVP_BytesToKey(MD5)</code> 从密钥 + 8 字节 salt 派生出实际 key 再解；</li>
             <li>还有个很隐蔽的坑：URL query 里的裸 <code>+</code> 会被解析成空格，解码前得先还原成 <code>+</code>，否则 Base64 解不开。</li>
           </ul>
-          <p class="decode"><span class="decode-label">虚构示例</span><code>uct2=Dxy/07e9FNmpf3pB0vNpVQ==</code><span class="arrow" aria-hidden="true">→</span><code class="decode-out">30000001</code></p>
+          <p class="decode"><code>uct2=Dxy/07e9FNmpf3pB0vNpVQ==</code><span class="arrow" aria-hidden="true">→</span><code class="decode-out">30000001</code></p>
 
-          <h3><span class="h3-num" aria-hidden="true">5</span> 服务端加密：解不开的就别硬解</h3>
+          <h3>服务端加密：解不开的就别硬解</h3>
           <p>不是所有参数都能在本机解开。两个典型：</p>
           <ul>
             <li><strong>QQ 音乐 <code>hosteuin</code> / <code>encrypt_uin</code></strong>：反编译官方手机版 APK 后追完整条调用链，发现它只是把服务端登录时下发、存在本地数据库里的一个字符串原样拼进链接，客户端<strong>没有</strong>加密或解密它的代码。它是个服务端签发的 opaque token，没有密钥可找。我们把它标成「疑似」、删掉参数，并给出官方资料页链接，登录后自己看分享者。</li>
@@ -189,7 +180,7 @@
         </section>
 
         <section id="shortlink" aria-labelledby="shortlink-title">
-          <h2 id="shortlink-title"><span class="sec-num" aria-hidden="true">04 //</span> 第三步：短链怎么办</h2>
+          <h2 id="shortlink-title">第三步：短链怎么办</h2>
           <p>抖音 <code>v.douyin.com/xxxx</code>、小红书 <code>xhslink.com/xxxx</code>、B 站 <code>b23.tv/xxxx</code> 这类短链，链接本身就几个字符，没有任何身份信息。分享者账号藏在<strong>第一跳 302 跳转的 <code>Location</code></strong> 里：</p>
           <ul>
             <li><strong>抖音</strong>：<code>Location</code> 里有个 <code>activity_info</code>，是 URL 编码的 JSON，其中 <code>social_share_user_id</code> 就是分享者数字 UID（注意不是 <code>social_author_id</code>，那是内容作者）；</li>
@@ -213,7 +204,7 @@
         </section>
 
         <section id="reverse" aria-labelledby="reverse-title">
-          <h2 id="reverse-title"><span class="sec-num" aria-hidden="true">05 //</span> 第四步：反编译 APK 找密钥的日常</h2>
+          <h2 id="reverse-title">第四步：反编译 APK 找密钥的日常</h2>
           <p>微博密钥是这么来的，其他几个平台也类似：</p>
           <ol>
             <li>从官方渠道下载 APK；</li>
@@ -225,7 +216,7 @@
         </section>
 
         <section id="pitfalls" aria-labelledby="pitfalls-title">
-          <h2 id="pitfalls-title"><span class="sec-num" aria-hidden="true">06 //</span> 第五步：踩过的坑</h2>
+          <h2 id="pitfalls-title">第五步：踩过的坑</h2>
           <p>规则写完不算完，还得拿<strong>真实链接</strong>验证。我们找了 12 条公开网页/论坛里真实出现过的分享链接做回归测试（<code>tests/real-links.test.js</code>），结果一下抓出四类错误：</p>
           <ul>
             <li><strong>喜马拉雅 <code>jt</code></strong>：原以为值是 Base64 JSON，真实值是 URL 编码的跳转链接。为此给引擎加了个 <code>url-query</code> 解码器；</li>
@@ -244,7 +235,7 @@
         </section>
 
         <section id="principles" aria-labelledby="principles-title">
-          <h2 id="principles-title"><span class="sec-num" aria-hidden="true">07 //</span> 几条做隐私工具的原则</h2>
+          <h2 id="principles-title">几条做隐私工具的原则</h2>
           <ol>
             <li><strong>能本机算的就本机算</strong>：AES 解密、MD5 穷举、离线结构解码都不联网；只有短链必须问官方服务器，而且只取第一跳。</li>
             <li><strong>解不出来就降级</strong>：标「疑似」、删参数、给出官方查看方式，不硬猜、不误报。</li>
@@ -255,7 +246,7 @@
         </section>
 
         <section id="contribute" aria-labelledby="contribute-title">
-          <h2 id="contribute-title"><span class="sec-num" aria-hidden="true">08 //</span> 想加一个新平台？</h2>
+          <h2 id="contribute-title">想加一个新平台？</h2>
           <p>所有规则都在 <a href="https://github.com/shandaiqiecheng-commits/link-privacy-guard/blob/main/data/rules.js" target="_blank" rel="noopener noreferrer"><code>data/rules.js</code></a>，加一条平台记录、补一个测试用例、跑 <code>npm test</code> 就行。更详细的算法来源和反编译实证在 <a href="https://github.com/shandaiqiecheng-commits/link-privacy-guard/blob/main/docs/data-sources.md" target="_blank" rel="noopener noreferrer"><code>docs/data-sources.md</code></a>，项目用法见 <a href="https://github.com/shandaiqiecheng-commits/link-privacy-guard/blob/main/README.md" target="_blank" rel="noopener noreferrer">README</a>。</p>
           <p>如果你也发现了一个新的「链接泄露账号」案例，欢迎按这个思路先做一遍差分实验，再来提 issue。</p>
         </section>
@@ -267,7 +258,7 @@
     <div class="wrap footer-inner">
       <div class="footer-brand">
         <p class="footer-title"><span aria-hidden="true">[&gt;_]</span> 分享链接照妖镜 · 本机版</p>
-        <p class="footer-note">只做两件事：算出泄露了谁、给出干净链接。请只用来检查你自己的链接。</p>
+        <p class="footer-note">请只用来检查你自己的链接，不要用它去反查或跟踪别人。</p>
       </div>
       <nav class="footer-links" aria-label="相关链接">
         <a href="https://github.com/shandaiqiecheng-commits/link-privacy-guard" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
